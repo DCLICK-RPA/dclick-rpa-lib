@@ -9,7 +9,7 @@ authors = [
 ]
 dependencies = [
     "bot @ https://github.com/DCLICK-RPA/dclick-rpa-python-bot-lib/releases/download/v8.0/bot-8.0-py3-none-any.whl",
-    "runner-python-sdk",
+    "runner-python-sdk @ git+https://github.com/dclick-rj/runner-python-sdk.git",
     "uv>=0.8.11",
 ]
 
@@ -24,6 +24,3 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = ""
-
-[tool.uv.sources]
-runner-python-sdk = { git = "https://github.com/dclick-rj/runner-python-sdk.git" }
