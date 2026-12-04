@@ -9,5 +9,6 @@ from dclick import (
     email,
     holmes,
     nora,
-    central
+    central,
+    transaction
 )
