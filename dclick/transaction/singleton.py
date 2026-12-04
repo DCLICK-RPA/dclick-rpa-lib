@@ -1,12 +1,12 @@
 # std
 from typing import Any, Literal
-# externo
-import runner
-from runner import (
+# interno
+from dclick.transaction.client import (
     create_transaction,
     TransactionStatus,
     FinalTransactionStatus,
-    TransactionItemStatus
+    TransactionItemStatus,
+    Transaction as T
 )
 
 STATUS = Literal["success", "failed", "partially_completed"]
@@ -34,7 +34,7 @@ class TransactionSingleton:
     ```
     """
 
-    t: runner.Transaction | None = None
+    t: T | None = None
 
     @staticmethod
     def iniciar (*, chave: str,

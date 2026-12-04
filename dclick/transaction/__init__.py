@@ -1,5 +1,5 @@
 """Pacote relacionado com as transações do `runner-python-sdk`
 - `TransactionSingleton` uma simplificação da Transaction
-- `create_transaction` para criar a `Transaction` do próprio sdk"""
+- `dclick.transaction.client` para usar a implementação do sdk"""
 
-from dclick.transaction.setup import TransactionSingleton, create_transaction
+from dclick.transaction.singleton import TransactionSingleton
