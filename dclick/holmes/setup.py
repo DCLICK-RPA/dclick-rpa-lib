@@ -118,6 +118,13 @@ class Documento:
     """Conteúdo do documento em bytes"""
     __message: Message
 
+    def __init__ (self, conteudo: bytes, headers: dict[str, str]) -> None:
+        self.conteudo = conteudo
+        self.__message = HeaderParser().parsestr("\n".join(
+            f"{header}: {valor}"
+            for header, valor in headers.items()
+        ))
+
     @classmethod
     def Consultar (cls, document_id: str) -> "Documento":
         """Consultar o documento `document_id`
@@ -128,7 +135,7 @@ class Documento:
             .get(f"/v1/documents/{document_id}/download")
             .esperar_status_code(200, f"Falha ao consultar documento({document_id}) no Holmes")
         )
-        return Documento(response.content, response.headers_dict)
+        return Documento(response.content, response.headers)
 
     @classmethod
     def Remover (cls, document_id: str, descricao: str | None = None) -> None:
@@ -189,13 +196,6 @@ class Documento:
             .esperar_status_code(200, "Falha ao realizar upload de documento no Holmes")
             .unmarshal(modelos.UploadDocumento)
         )
-
-    def __init__ (self, conteudo: bytes, headers: dict[str, str]) -> None:
-        self.conteudo = conteudo
-        self.__message = HeaderParser().parsestr("\n".join(
-            f"{header}: {valor}"
-            for header, valor in headers.items()
-        ))
 
     def __repr__ (self) -> str:
         return f"<holmes.Documento nome={self.__message.get_filename('blob')!r} tipo={self.tipo!r}>"
@@ -326,7 +326,7 @@ class Tarefa (Unmarshaller):
             .get(f"/v1/tasks/{self.id}/documents/{documento.id}")
             .esperar_status_code(200, f"Falha ao consultar documento({id_ou_conditional}) da tarefa({self.id}) no Holmes")
         )
-        return Documento(response.conteudo, response.headers_dict)
+        return Documento(response.content, response.headers)
 
     def AnexarDocumento (self, id_documento: str, documento: tuple[str, bytes], *,
                                mime_type: str | None = None) -> Self:

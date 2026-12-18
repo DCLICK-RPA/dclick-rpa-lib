@@ -1,7 +1,8 @@
 # std
+import os
 from typing import Any, Literal
 # interno
-from dclick.transaction.client import (
+from dclick.transaction.sdk import (
     create_transaction,
     TransactionStatus,
     FinalTransactionStatus,
@@ -13,6 +14,7 @@ STATUS = Literal["success", "failed", "partially_completed"]
 
 class TransactionSingleton:
     """Instância única de uma `Transaction` do `Runner` para o caso onde seja necessário manipular por diversos locais no código
+    - Caso não seja iniciado pelo Runner, os métodos não irão apresentar erro
     - Não é necessário instanciar o `TransactionSingleton()` pois os métodos são estáticos
 
     ## Utilização
@@ -46,6 +48,8 @@ class TransactionSingleton:
         - `total_itens=None` caso não seja possível quantificar antes da execução
         - `id_solicitacao` para associar a uma solicitação da central de processamento
         - `AssertionError` caso não seja sido criado corretamente"""
+        if os.getenv("RUNNER_PROGRESS_URL") is None:
+            return print("<dclick.transaction> 'Transação não iniciada, variável do RUNNER não detectada'")
         transaction = create_transaction(key = chave,
                                          label = descricao,
                                          total_items = total_itens,
@@ -74,7 +78,4 @@ class TransactionSingleton:
         TransactionSingleton.t.finish(status=FinalTransactionStatus(status), message=mensagem)
         TransactionSingleton.t = None
 
-__all__ = [
-    "create_transaction",
-    "TransactionSingleton",
-]
+__all__ = ["TransactionSingleton"]

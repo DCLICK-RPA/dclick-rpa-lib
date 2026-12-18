@@ -1,21 +1,28 @@
 ## Biblioteca com pacotes padronizados para as ferramentas utilizadas recorrentemente pelos bots da DClick
 
 ⚠️ <span style="color: red;"><strong>Python</strong> <code>&gt;=3.12</code></span> ⚠️  
-⚠️ <span style="color: red;"><strong>Pacote dclick-rpa-python-bot-lib</strong> <code>==8.0</code></span> ⚠️
+⚠️ <span style="color: red;"><strong>Pacote dclick-rpa-python-bot-lib</strong> <code>==8.2</code></span> ⚠️
 
 > **Instalação via url do release no github:**  
-Via pip `pip install https://github.com/DCLICK-RPA/dclick-rpa-lib/releases/download/v3.3/dclick-3.3-py3-none-any.whl`  
-Via uv `uv add https://github.com/DCLICK-RPA/dclick-rpa-lib/releases/download/v3.3/dclick-3.3-py3-none-any.whl`
+Via pip `pip install https://github.com/DCLICK-RPA/dclick-rpa-lib/releases/download/v3.4/dclick-3.4-py3-none-any.whl`  
+Via uv `uv add https://github.com/DCLICK-RPA/dclick-rpa-lib/releases/download/v3.4/dclick-3.4-py3-none-any.whl`
 
 > **Para referenciar como dependência:**  
-Utilizar o link para o arquivo **whl** do release `dclick @ https://github.com/DCLICK-RPA/dclick-rpa-lib/releases/download/v3.3/dclick-3.3-py3-none-any.whl`  
-Utilizar o caminho para o arquivo **whl** baixado `dclick @ file://.../dclick-3.3-py3-none-any.whl`
+Utilizar o link para o arquivo **whl** do release `dclick @ https://github.com/DCLICK-RPA/dclick-rpa-lib/releases/download/v3.4/dclick-3.4-py3-none-any.whl`  
+Utilizar o caminho para o arquivo **whl** baixado `dclick @ file://.../dclick-3.4-py3-none-any.whl`
 
 > Os pacotes podem ser encontrados diretamentes no namespace **dclick** após import da biblioteca **import dclick** ou importado diretamente o pacote desejado **from dclick import pacote**
 
 
 ## Changelog 🔧
 
+<details>
+<summary>v3.4</summary>
+
+- Migração para a versão do `bot==8.2` e refatorado dependências
+- Renomeado dependência extra `[ocr] -> [easyocr]`
+
+</details>
 <details>
 <summary>v3.3</summary>
 
@@ -154,6 +161,72 @@ notificar_email_simples (
 ) -> None:
 ```
 
+# `logger`
+Pacote para realizar e tratar Logs
+
+```python
+# Log para diferentes níveis com o nome `DCLICK`
+# Utilizado pelos pacotes da lib
+logger.debug (mensagem: str) -> MainLogger
+logger.informar (mensagem: str) -> MainLogger
+logger.alertar (mensagem: str, codigo: str) -> MainLogger
+logger.erro (mensagem: str, codigo: str, excecao: Exception | None = None) -> MainLogger
+# Possível de se passar itens extra com os argumentos nomeados
+# Aparecerão na propriedade `extra`
+logger.informar (
+    mensagem: str,
+    # Exemplo
+    quantidade = 10,
+    itens = [...],
+    dados = {...}
+) -> MainLogger
+
+# Criar um logger com nome próprio
+# Útil para identificar uma execução
+from dclick.logger.interfaces import DclickLogger
+logger = DclickLogger("MEU_LOG")               # 1
+logger = dclick.logger.ObterLogger("MEU_LOG") # 2
+
+# Necessário inicializar manualmente para configurar os handlers e formatação
+# Possível de se usar no logger criado ou no da `dclick.logger`
+logger.inicializar()
+
+# Obter o `TracerDclick` utilizado para realizar o rastreamento de um processo
+# Possível de se realizar os logs com a mesma interface que o `MainLogger`
+from dclick.logger.interfaces import TracerDclick
+tracer: TracerDclick = logger.obter_tracer(chave: str, informacao_util="xpto")
+# Sinalizar o encerramento do tracer
+tracer.encerrar("SUCCESS", "Sucesso ao se realizar determinada Ação")
+tracer.encerrar("ERROR", "Falha ao realizar determinada Ação")
+# Utilizar om o with para encerramento automático
+with logger.obter_tracer(chave: str, informacao_util="xpto") as tracer: ...
+
+# Loggar o tempo de execução de uma função
+@logger.tempo_execucao
+```
+
+# `transaction`
+Pacote relacionado com as transações do `runner-python-sdk`
+> `dclick.transaction.sdk` para usar a implementação do sdk
+
+```python
+# Instância única de uma `Transaction` do `Runner` para o caso onde seja necessário manipular por diversos locais no código
+## Utilização
+from dclick.transaction import TransactionSingleton
+def processar() -> None:
+    try:
+        ...
+        TransactionSingleton.adicionar_item(mensagem="", nf_gerada=123, xpto="")
+        ...
+        TransactionSingleton.finalizar(status="success", mensagem="")
+    except Exception:
+        TransactionSingleton.finalizar(status="failed", mensagem="")
+
+def main() -> None:
+    TransactionSingleton.iniciar(chave="", descricao="", total_itens=1)
+    processar()
+```
+
 # `cofre`
 Pacote destinado ao cofre de senhas do `Runner`
 
@@ -202,50 +275,6 @@ ClienteHttp(
     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
     ...
 )
-```
-
-# `logger`
-Pacote para realizar e tratar Logs
-
-```python
-# Log para diferentes níveis com o nome `DCLICK`
-# Utilizado pelos pacotes da lib
-logger.debug (mensagem: str) -> MainLogger
-logger.informar (mensagem: str) -> MainLogger
-logger.alertar (mensagem: str, codigo: str) -> MainLogger
-logger.erro (mensagem: str, codigo: str, excecao: Exception | None = None) -> MainLogger
-# Possível de se passar itens extra com os argumentos nomeados
-# Aparecerão na propriedade `extra`
-logger.informar (
-    mensagem: str,
-    # Exemplo
-    quantidade = 10,
-    itens = [...],
-    dados = {...}
-) -> MainLogger
-
-# Criar um logger com nome próprio
-# Útil para identificar uma execução
-from dclick.logger.interfaces import DclickLogger
-logger = DclickLogger("MEU_LOG")               # 1
-logger = dclick.logger.ObterLogger("MEU_LOG") # 2
-
-# Necessário inicializar manualmente para configurar os handlers e formatação
-# Possível de se usar no logger criado ou no da `dclick.logger`
-logger.inicializar()
-
-# Obter o `TracerDclick` utilizado para realizar o rastreamento de um processo
-# Possível de se realizar os logs com a mesma interface que o `MainLogger`
-from dclick.logger.interfaces import TracerDclick
-tracer: TracerDclick = logger.obter_tracer(chave: str, informacao_util="xpto")
-# Sinalizar o encerramento do tracer
-tracer.encerrar("SUCCESS", "Sucesso ao se realizar determinada Ação")
-tracer.encerrar("ERROR", "Falha ao realizar determinada Ação")
-# Utilizar om o with para encerramento automático
-with logger.obter_tracer(chave: str, informacao_util="xpto") as tracer: ...
-
-# Loggar o tempo de execução de uma função
-@logger.tempo_execucao
 ```
 
 # `holmes`
@@ -397,7 +426,7 @@ class ProcessarDadosRegistro: ...
 # `nbs`
 Pacote destinado ao sistema `NBSi`
 ### Dependência `dclick[nbs]` necessária para utilizar `dclick.nbs`
-### Dependência `dclick[ocr]` caso seja usado o `LeitorOCR` da biblioteca `bot`
+### Dependência `dclick[ocr]` caso seja usado o `EasyOCR` da biblioteca `bot`
 
 ```Python
 # Abrir o NBS e realizar o login

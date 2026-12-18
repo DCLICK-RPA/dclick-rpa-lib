@@ -7,7 +7,7 @@ from dclick.nbs import DEFAULT_TIMEOUT
 # externo
 import bot
 from bot.sistema.janela import ElementoW32
-from bot.imagem import Imagem, LeitorOCR, capturar_tela
+from bot.imagem import Imagem, EasyOCR, capturar_tela
 
 @bot.erro.adicionar_prefixo("Falha ao abrir o menu 'Impostos a Recolher'")
 @bot.erro.retry()
@@ -154,7 +154,7 @@ class AbaLista:
 
         return self
 
-    def obter_linhas_registro_grid_via_ocr (self, leitor: LeitorOCR) -> list[tuple[str, bot.estruturas.Coordenada]]:
+    def obter_linhas_registro_grid_via_ocr (self, leitor: EasyOCR) -> list[tuple[str, bot.estruturas.Coordenada]]:
         """Obter `(texto.upper() separado por espaço, Coordenada na tela)` dos registros no elemento `painel_grid`"""
         coordenada = self.painel_grid.coordenada
         imagem = capturar_tela(coordenada)

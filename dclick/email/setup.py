@@ -1,38 +1,14 @@
 # std
 from typing import Literal
-from smtplib import (
-    SMTPSenderRefused,
-    SMTPRecipientsRefused,
-    SMTPResponseException,
-)
+# interno
+import dclick
 # externo
 import bot
+from bot.tipagem import email
 
 CAMINHO_EMAIL_SIMPLES = bot.sistema.Caminho(__file__).parente / "email_simples.html"
 
-def mapear_erro (erro: Exception) -> None:
-    try:
-        # Usuário
-        code = (int(erro.smtp_code)
-                if isinstance(erro, SMTPResponseException)
-                else 0)
-        if code in (251, 252) or isinstance(erro, (SMTPRecipientsRefused, SMTPSenderRefused)):
-            # Erros.comunicacao.EnderecoEmailInvalido.erro(erro) TODO
-            return
-
-        # Limite
-        if "limit" in bot.estruturas.String(str(erro)).normalizar():
-            # Erros.comunicacao.LimiteEnvioEmail.e TODOrro(erro)
-            return
-
-        # Demais erros
-        # Erros.comunicacao.EnvioEmailComResultados.erro(erro) TODO
-
-    except Exception as e:
-        erro = e.with_traceback(erro.__traceback__)
-        # Erros.sustentacao.FalhaTratativaErro.erro(erro) TODO
-
-def separar_destinatarios (destinatarios: str) -> list[bot.tipagem.email]:
+def separar_destinatarios (destinatarios: str) -> list[email]:
     """Separar um ou mais `destinatarios` concatenados por vírgula no configfile para uma lista"""
     return [
         d.strip()
@@ -46,7 +22,7 @@ def notificar_email_simples (
         *mensagem: str,
         anexar_log: bool = True,
         anexos: list[bot.sistema.Caminho] | None = None,
-        destinatarios: list[bot.tipagem.email] | None = None,
+        destinatarios: list[email] | None = None,
     ) -> None:
     """Enviar a notificação padrão DClick via e-mail com o Assunto `nome_bot - status`
     - `mensagem` será concatenada com `<br>`
@@ -79,7 +55,10 @@ def notificar_email_simples (
     # enviar e tratar possível erro
     resultado = bot.email.enviar_email(destinatarios, assunto, html, anexos)
     if resultado.ok(): return
-    mapear_erro(resultado.erro())
+    dclick.logger.erro(
+        "Falha ao enviar email",
+        excecao = resultado.erro()
+    )
 
 __all__ = [
     "notificar_email_simples",
